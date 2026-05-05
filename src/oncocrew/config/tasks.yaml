@@ -1,0 +1,34 @@
+# tasks.yaml
+
+ontology_mapping_task:
+  description: >
+    Review the 'Classified Concept Manifest' generated from DeepPhe-XN. 
+    For each CUI (Concept Unique Identifier), use the ConceptLookupTool to identify 
+    the correct ICD-10-CM, SNOMED CT, or RxNorm codes. Pay special attention to 
+    cancer-specific attributes like stage, histology, and primary site.
+  expected_output: >
+    A JSON-formatted list of normalized clinical concepts with verified 
+    standardized codes and resolved ambiguities.
+  agent: ontologist_agent
+
+context_validation_task:
+  description: >
+    Analyze the normalized clinical concepts alongside the temporal expressions 
+    from HeidelTime. Verify that the clinical narrative is coherent (e.g., 
+    medications match the diagnosis) and that all events are chronologically 
+    logical. Flag and resolve any inconsistencies in the clinical history.
+  expected_output: >
+    A validated clinical dataset that has been cross-referenced for 
+    diagnosis-medication coherence and temporal accuracy.
+  agent: context_critic_agent
+
+fhir_bundle_assembly_task:
+  description: >
+    Take the validated clinical data and use the FHIRBuilderTool to construct 
+    an R4 Transaction Bundle. Ensure all resources (Condition, Observation, 
+    MedicationRequest) are correctly linked and compliant with the TUVA 
+    Data Warehouse requirements.
+  expected_output: >
+    A complete FHIR R4 Transaction Bundle ready for upsert into the 
+    TUVA/DuckDB environment.
+  agent: publisher_agent
